@@ -1,0 +1,51 @@
+{% extends "tasks/base.html" %}
+{% block title %}My Tasks{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <input type="text" name="q" placeholder="Search tasks..." value="{{ q }}">
+    <select name="status">
+      <option value="all" {% if status == 'all' %}selected{% endif %}>All</option>
+      <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="completed" {% if status == 'completed' %}selected{% endif %}>Completed</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <a class="btn primary" href="{% url 'add_task' %}">+ New Task</a>
+</div>
+
+<table class="task-table">
+  <thead><tr><th></th><th>Title</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for task in page_obj %}
+    <tr class="{% if task.completed %}done{% endif %}">
+      <td>
+        <form method="post" action="{% url 'toggle_complete' task.pk %}">
+          {% csrf_token %}
+          <button class="icon-btn" type="submit">{% if task.completed %}✓{% else %}○{% endif %}</button>
+        </form>
+      </td>
+      <td>{{ task.title }}</td>
+      <td>{{ task.due_date|default:"—" }}</td>
+      <td>{{ task.completed|yesno:"Completed,Pending" }}</td>
+      <td>
+        <a href="{% url 'edit_task' task.pk %}">Edit</a>
+        <a href="{% url 'delete_task' task.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No tasks found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">&laquo; Prev</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">Next &raquo;</a>
+  {% endif %}
+</div>
+{% endblock %}

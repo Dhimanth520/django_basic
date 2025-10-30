@@ -1,0 +1,17 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Sign up</h2>
+  <form method="post">{% csrf_token %}
+    <label>Username</label>
+    <input name="username" required>
+    <label>Email</label>
+    <input name="email" type="email" required>
+    <label>Password</label>
+    <input name="password" type="password" required>
+    <button class="btn" type="submit">Create account</button>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </form>
+  <p>Already registered? <a href="{% url 'login' %}">Login</a></p>
+</div>
+{% endblock %}
